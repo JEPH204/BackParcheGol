@@ -53,7 +53,7 @@ public class ReservaController {
     // GET /api/reservas/cancha/{idCancha}?fecha=2026-12-05 -> Lista reservas por cancha y fecha
     @GetMapping("/cancha/{idCancha}")
     public ResponseEntity<List<ReservaResponse>> listarPorCanchaYFecha(
-            @PathVariable Integer idCancha,
+            @PathVariable Long idCancha,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
         return ResponseEntity.ok(reservaService.listarPorCanchaYFecha(idCancha, fecha));
     }

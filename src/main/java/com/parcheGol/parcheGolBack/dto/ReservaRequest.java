@@ -10,7 +10,7 @@ public record ReservaRequest(
         Integer idUsuario, // ID del usuario que reserva
 
         @NotNull(message = "El idCancha es obligatorio")
-        Integer idCancha, // ID de la cancha elegida
+        Long idCancha, // ID de la cancha elegida
 
         @NotBlank(message = "El nombreUsuario es obligatorio")
         @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")

@@ -10,7 +10,7 @@ import java.time.LocalTime;
 public record ReservaResponse(
         Integer codigoReserva, // ID de la reserva
         Integer idUsuario, // ID del usuario
-        Integer idCancha, // ID de la cancha
+        Long idCancha, // ID de la cancha
         String nombreCancha, // Nombre de la cancha
         String nombreUsuario, // Nombre registrado
         String telefono, // Telefono registrado
@@ -28,7 +28,7 @@ public record ReservaResponse(
         Integer idUsuario = reserva.getUsuario() != null ? reserva.getUsuario().getIdUsuario() : null;
 
         // Si tiene una Cancha asignada, saca su ID, si no, deja null
-        Integer idCancha = reserva.getCancha() != null ? reserva.getCancha().getIdCancha() : null;
+        Long idCancha = reserva.getCancha() != null ? reserva.getCancha().getIdCancha() : null;
 
         // Saca el nombre de la cancha asignada para que el cliente sepa cual cancha tiene su reserva
         String nombreCancha = reserva.getCancha() != null ? reserva.getCancha().getNombreCancha() : null;

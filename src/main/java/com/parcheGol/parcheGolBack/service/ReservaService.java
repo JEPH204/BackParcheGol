@@ -59,9 +59,8 @@ public class ReservaService {
             throw new BadRequestException("La cancha ya está reservada en esa fecha y hora");
         }
 
-        // Calcula el costo total (precio por hora * duración) - Descomentar cuando Cancha tenga getPrecioPorHora()
-        // BigDecimal costoTotal = cancha.getPrecioPorHora().multiply(BigDecimal.valueOf(request.duracion()));
-        BigDecimal costoTotal = BigDecimal.valueOf(50000).multiply(BigDecimal.valueOf(request.duracion()));
+        // Calcula el costo total (precio por hora * duración)
+        BigDecimal costoTotal = cancha.getPrecio().multiply(BigDecimal.valueOf(request.duracion()));
 
         // Arma la entidad Reserva con los datos validados
         Reserva nuevaReserva = new Reserva();
@@ -104,7 +103,7 @@ public class ReservaService {
     }
 
     // Lista las reservas de una cancha en una fecha puntual
-    public List<ReservaResponse> listarPorCanchaYFecha(Integer idCancha, LocalDate fecha) {
+    public List<ReservaResponse> listarPorCanchaYFecha(Long idCancha, LocalDate fecha) {
         return reservaRepository.findByCanchaIdCanchaAndFechaReserva(idCancha, fecha)
                 .stream()
                 .map(ReservaResponse::desde)
