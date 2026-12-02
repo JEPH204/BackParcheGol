@@ -2,6 +2,8 @@ package com.parcheGol.parcheGolBack.service;
 
 import com.parcheGol.parcheGolBack.dto.ReservaRequest;
 import com.parcheGol.parcheGolBack.dto.ReservaResponse;
+import com.parcheGol.parcheGolBack.exception.BadRequestException;
+import com.parcheGol.parcheGolBack.exception.RecursoNoEncontradoException;
 import com.parcheGol.parcheGolBack.model.Cancha;
 import com.parcheGol.parcheGolBack.model.EstadoReserva;
 import com.parcheGol.parcheGolBack.model.Reserva;
@@ -14,13 +16,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-// Capa de servicio con las reglas de negocio para gestionar reservas
+// Lógica de negocio para crear, consultar y actualizar reservas
 @Service
 public class ReservaService {
 
-    private final ReservaRepository reservaRepository; // Acceso a tabla reservas
-    private final UsuarioRepository usuarioRepository; // Acceso a tabla usuarios
-    private final CanchaRepository canchaRepository; // Acceso a tabla canchas
+    private final ReservaRepository reservaRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final CanchaRepository canchaRepository;
 
     // Inyección de dependencias por constructor
     public ReservaService(ReservaRepository reservaRepository,
@@ -31,7 +33,7 @@ public class ReservaService {
         this.canchaRepository = canchaRepository;
     }
 
-    // Crea una nueva reserva validando disponibilidad y calculando el costo
+    // Crea una reserva validando usuario, cancha, horario, disponibilidad y costo
     public ReservaResponse crearReserva(ReservaRequest request) {
         // Verifica que el usuario exista en la BD
         Usuario usuario = usuarioRepository.findById(request.idUsuario())
@@ -41,12 +43,12 @@ public class ReservaService {
         Cancha cancha = canchaRepository.findById(request.idCancha())
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cancha no encontrada con ID: " + request.idCancha()));
 
-        // Valida que la hora de inicio esté dentro del horario de la cancha
+        // Valida que la hora de inicio esté dentro del horario de atención de la cancha
         if (request.horaInicio().isBefore(cancha.getHoraApertura()) || !request.horaInicio().isBefore(cancha.getHoraCierre())) {
-            throw new IllegalArgumentException("La hora de inicio está fuera del horario de la cancha");
+            throw new BadRequestException("La hora de inicio está fuera del horario de la cancha");
         }
 
-        // Valida que la cancha no esté ocupada en esa misma fecha y hora (excluyendo canceladas)
+        // Valida que la cancha no esté ocupada en esa fecha y hora (ignorando canceladas)
         boolean ocupada = reservaRepository.existsByCanchaIdCanchaAndFechaReservaAndHoraInicioAndEstadoReservaNot(
                 request.idCancha(),
                 request.fechaReserva(),
@@ -54,13 +56,14 @@ public class ReservaService {
                 EstadoReserva.CANCELADA
         );
         if (ocupada) {
-            throw new IllegalArgumentException("La cancha ya está reservada en esa fecha y hora");
+            throw new BadRequestException("La cancha ya está reservada en esa fecha y hora");
         }
 
-        // Calcula el costo total multiplicando el precio por hora por la duración
-        BigDecimal costoTotal = cancha.getPrecioPorHora().multiply(BigDecimal.valueOf(request.duracion()));
+        // Calcula el costo total (precio por hora * duración) - Descomentar cuando Cancha tenga getPrecioPorHora()
+        // BigDecimal costoTotal = cancha.getPrecioPorHora().multiply(BigDecimal.valueOf(request.duracion()));
+        BigDecimal costoTotal = BigDecimal.valueOf(50000).multiply(BigDecimal.valueOf(request.duracion()));
 
-        // Construye la entidad Reserva con los datos validados
+        // Arma la entidad Reserva con los datos validados
         Reserva nuevaReserva = new Reserva();
         nuevaReserva.setUsuario(usuario);
         nuevaReserva.setCancha(cancha);
@@ -72,7 +75,7 @@ public class ReservaService {
         nuevaReserva.setCosto(costoTotal);
         nuevaReserva.setEstadoReserva(EstadoReserva.PENDIENTE_ANTICIPO); // Estado inicial por defecto
 
-        // Guarda en PostgreSQL y convierte la respuesta a DTO
+        // Guarda en PostgreSQL y devuelve el DTO de respuesta
         Reserva guardada = reservaRepository.save(nuevaReserva);
         return ReservaResponse.desde(guardada);
     }
@@ -81,7 +84,7 @@ public class ReservaService {
     public List<ReservaResponse> listarTodas() {
         return reservaRepository.findAll()
                 .stream()
-                .map(ReservaResponse::desde) // Convierte cada entidad a DTO
+                .map(ReservaResponse::desde)
                 .toList();
     }
 
@@ -92,7 +95,7 @@ public class ReservaService {
         return ReservaResponse.desde(reserva);
     }
 
-    // Lista el historial de reservas de un usuario específico
+    // Lista las reservas de un usuario específico
     public List<ReservaResponse> listarPorUsuario(Integer idUsuario) {
         return reservaRepository.findByUsuarioIdUsuario(idUsuario)
                 .stream()
@@ -108,17 +111,17 @@ public class ReservaService {
                 .toList();
     }
 
-    // Actualiza el estado de una reserva (ej. ANTICIPO_PAGADO, PAGO_COMPLETO, CANCELADA)
+    // Actualiza el estado de una reserva
     public ReservaResponse actualizarEstado(Integer codigoReserva, EstadoReserva nuevoEstado) {
         Reserva reserva = reservaRepository.findById(codigoReserva)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Reserva no encontrada con código: " + codigoReserva));
 
-        // Impide modificar una reserva que ya fue cancelada
+        // Impide modificar una reserva ya cancelada
         if (reserva.getEstadoReserva() == EstadoReserva.CANCELADA) {
-            throw new IllegalArgumentException("No se puede cambiar el estado de una reserva cancelada");
+            throw new BadRequestException("No se puede cambiar el estado de una reserva cancelada");
         }
 
-        reserva.setEstadoReserva(nuevoEstado); // Asigna el nuevo estado
+        reserva.setEstadoReserva(nuevoEstado);
         Reserva actualizada = reservaRepository.save(reserva);
         return ReservaResponse.desde(actualizada);
     }
