@@ -1,4 +1,8 @@
 package com.parcheGol.parcheGolBack.dto;
 
-public class LoginRequest {
+import java.math.BigDecimal;
+
+public record LoginRequest(){
+
 }
+
