@@ -56,4 +56,18 @@ public class ManejadorDeErrores {
         ErrorResponse error = new ErrorResponse(409, "Ya existe un registro con esos datos únicos", Map.of());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
+
+    @ExceptionHandler(CredencialesInvalidasException.class)
+    public ResponseEntity<ErrorResponse> credencialesInvalidas(CredencialesInvalidasException ex) {
+
+        ErrorResponse error = new ErrorResponse(401, ex.getMessage(), Map.of());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+    }
+
+    @ExceptionHandler(AccesoDenegadoException.class)
+    public ResponseEntity<ErrorResponse> accesoDenegado(AccesoDenegadoException ex) {
+
+        ErrorResponse error = new ErrorResponse(403, ex.getMessage(), Map.of());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+    }
 }

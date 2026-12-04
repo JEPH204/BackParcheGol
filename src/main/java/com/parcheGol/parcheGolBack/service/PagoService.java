@@ -2,9 +2,13 @@ package com.parcheGol.parcheGolBack.service;
 
 import com.parcheGol.parcheGolBack.dto.PagoRequest;
 import com.parcheGol.parcheGolBack.dto.PagoResponse;
+import com.parcheGol.parcheGolBack.exception.AccesoDenegadoException;
+import com.parcheGol.parcheGolBack.exception.BadRequestException;
+import com.parcheGol.parcheGolBack.exception.RecursoNoEncontradoException;
 import com.parcheGol.parcheGolBack.model.EstadoReserva;
 import com.parcheGol.parcheGolBack.model.Pago;
 import com.parcheGol.parcheGolBack.model.Reserva;
+import com.parcheGol.parcheGolBack.model.Usuario;
 import com.parcheGol.parcheGolBack.repository.PagoRepository;
 import com.parcheGol.parcheGolBack.repository.ReservaRepository;
 import org.springframework.stereotype.Service;
@@ -14,6 +18,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+// Los pagos pertenecen al usuario dueño de la reserva.
 @Service
 public class PagoService {
 
@@ -25,14 +30,18 @@ public class PagoService {
         this.reservaRepository = reservaRepository;
     }
 
-    public List<PagoResponse> listarTodosLosPagos() {
-        return pagoRepository.findAll()
+    // Solo los pagos de las reservas del usuario autenticado.
+    public List<PagoResponse> listarPagosDelUsuario(Integer idUsuario) {
+        return pagoRepository.findByReservaUsuarioIdUsuario(idUsuario)
                 .stream()
                 .map(this::convertirAResponse)
                 .toList();
     }
 
-    public List<PagoResponse> listarPagosPorReserva(Integer codigoReserva) {
+    public List<PagoResponse> listarPagosPorReserva(Integer codigoReserva, Usuario actual) {
+        Reserva reserva = buscarReserva(codigoReserva);
+        verificarPropietario(reserva, actual);
+
         return pagoRepository.findByReservaCodigoReserva(codigoReserva)
                 .stream()
                 .map(this::convertirAResponse)
@@ -40,17 +49,21 @@ public class PagoService {
     }
 
     @Transactional
-    public PagoResponse registrarPago(PagoRequest request) {
+    public PagoResponse registrarPago(PagoRequest request, Usuario actual) {
         if (request.codigoReserva() == null) {
-            throw new IllegalArgumentException("El código de reserva es obligatorio");
+            throw new BadRequestException("El código de reserva es obligatorio");
         }
 
         if (request.monto() == null || request.monto().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("El monto debe ser mayor a 0");
+            throw new BadRequestException("El monto debe ser mayor a 0");
         }
 
-        Reserva reserva = reservaRepository.findById(request.codigoReserva())
-                .orElseThrow(() -> new IllegalArgumentException("No existe una reserva con el código: " + request.codigoReserva()));
+        Reserva reserva = buscarReserva(request.codigoReserva());
+        verificarPropietario(reserva, actual);
+
+        if (reserva.getEstadoReserva() == EstadoReserva.CANCELADA) {
+            throw new BadRequestException("No se puede pagar una reserva cancelada");
+        }
 
         Pago nuevoPago = new Pago();
         nuevoPago.setReserva(reserva);
@@ -74,10 +87,27 @@ public class PagoService {
         return convertirAResponse(pagoGuardado);
     }
 
+    private Reserva buscarReserva(Integer codigoReserva) {
+        return reservaRepository.findById(codigoReserva)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe una reserva con el código: " + codigoReserva));
+    }
+
+    private void verificarPropietario(Reserva reserva, Usuario actual) {
+        if (!reserva.getUsuario().getIdUsuario().equals(actual.getIdUsuario())) {
+            throw new AccesoDenegadoException("No puedes operar sobre una reserva que no te pertenece");
+        }
+    }
+
     private PagoResponse convertirAResponse(Pago pago) {
-        return new PagoResponse(pago.getIdPago(), pago.getReserva().getCodigoReserva(), pago.getEstadoPago(), pago.getTipoPago(), pago.getMonto(), pago.getMetodoPago(), pago.getFechaPago()
+        return new PagoResponse(
+                pago.getIdPago(),
+                pago.getReserva().getCodigoReserva(),
+                pago.getEstadoPago(),
+                pago.getTipoPago(),
+                pago.getMonto(),
+                pago.getMetodoPago(),
+                pago.getFechaPago()
         );
     }
 }
-
-

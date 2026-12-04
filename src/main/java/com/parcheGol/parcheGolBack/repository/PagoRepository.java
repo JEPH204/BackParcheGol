@@ -10,4 +10,8 @@ import java.util.List;
 public interface PagoRepository extends JpaRepository<Pago, Integer> {
 
     List<Pago> findByReservaCodigoReserva(Integer codigoReserva);
+
+    List<Pago> findByReservaUsuarioIdUsuario(Integer idUsuario);
+
+    boolean existsByReservaCodigoReserva(Integer codigoReserva);
 }

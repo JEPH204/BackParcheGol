@@ -1,8 +1,11 @@
 package com.parcheGol.parcheGolBack.dto;
 
-import java.math.BigDecimal;
+import jakarta.validation.constraints.NotBlank;
 
-public record LoginRequest(){
+public record LoginRequest(
+        @NotBlank(message = "El correo es obligatorio")
+        String correo,
 
+        @NotBlank(message = "La contraseña es obligatoria")
+        String contrasena) {
 }
-
