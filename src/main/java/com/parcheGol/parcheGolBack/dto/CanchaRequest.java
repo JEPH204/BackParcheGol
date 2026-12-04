@@ -40,11 +40,6 @@ public record CanchaRequest(
         @Size(max = 200, message = "La ubicación no puede superar los 200 caracteres")
         String ubicacion,
 
-        String enlaceUbicacion,
-
-        @NotNull(message = "El ID del usuario administrador es obligatorio")
-        Long idUsuarioAdmin
+        String enlaceUbicacion
 ) {
 }
-
-

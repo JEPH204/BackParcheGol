@@ -5,8 +5,6 @@ import jakarta.persistence.*;
 import java.time.OffsetDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "usuarios")
@@ -30,8 +28,7 @@ public class Usuario {
     private String contrasena;
 
     @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "rol", columnDefinition = "rol_usuario")
+    @Column(name = "rol", length = 20)
     private RolUsuario rol = RolUsuario.usuario;
 
     @CreationTimestamp

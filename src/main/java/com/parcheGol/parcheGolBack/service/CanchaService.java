@@ -5,10 +5,7 @@ import com.parcheGol.parcheGolBack.dto.CanchaResponse;
 import com.parcheGol.parcheGolBack.exception.BadRequestException;
 import com.parcheGol.parcheGolBack.exception.RecursoNoEncontradoException;
 import com.parcheGol.parcheGolBack.model.Cancha;
-import com.parcheGol.parcheGolBack.model.RolUsuario;
-import com.parcheGol.parcheGolBack.model.Usuario;
 import com.parcheGol.parcheGolBack.repository.CanchaRepository;
-import com.parcheGol.parcheGolBack.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,11 +14,9 @@ import java.util.List;
 public class CanchaService {
 
     private final CanchaRepository canchaRepository;
-    private final UsuarioRepository usuarioRepository;
 
-    public CanchaService(CanchaRepository canchaRepository, UsuarioRepository usuarioRepository) {
+    public CanchaService(CanchaRepository canchaRepository) {
         this.canchaRepository = canchaRepository;
-        this.usuarioRepository = usuarioRepository;
     }
 
     public List<CanchaResponse> listarPorcategoria(String categoria) {
@@ -53,7 +48,8 @@ public class CanchaService {
                 ));
     }
 
-    public CanchaResponse crear(CanchaRequest request) {
+    // El admin dueño de la cancha se toma del token, no del cuerpo de la petición.
+    public CanchaResponse crear(CanchaRequest request, Long idUsuarioAdmin) {
         validarDatosCancha(request);
 
         Cancha cancha = new Cancha();
@@ -67,7 +63,7 @@ public class CanchaService {
         cancha.setCantidadJugadores(request.cantidadJugadores());
         cancha.setUbicacion(request.ubicacion().trim());
         cancha.setEnlaceUbicacion(request.enlaceUbicacion());
-        cancha.setIdUsuarioAdmin(request.idUsuarioAdmin());
+        cancha.setIdUsuarioAdmin(idUsuarioAdmin);
 
         Cancha canchaGuardada = canchaRepository.save(cancha);
         return convertirAResponse(canchaGuardada);
@@ -91,7 +87,6 @@ public class CanchaService {
         canchaExistente.setCantidadJugadores(request.cantidadJugadores());
         canchaExistente.setUbicacion(request.ubicacion().trim());
         canchaExistente.setEnlaceUbicacion(request.enlaceUbicacion());
-        canchaExistente.setIdUsuarioAdmin(request.idUsuarioAdmin());
 
         Cancha canchaActualizada = canchaRepository.save(canchaExistente);
         return convertirAResponse(canchaActualizada);
@@ -107,17 +102,6 @@ public class CanchaService {
     }
 
     private void validarDatosCancha(CanchaRequest request) {
-        // 1. Validar que el usuario administrador exista y tenga rol admin
-        Usuario usuario = usuarioRepository.findById(request.idUsuarioAdmin().intValue())
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "No existe el usuario administrador con id " + request.idUsuarioAdmin()
-                ));
-
-        if (usuario.getRol() != RolUsuario.admin) {
-            throw new BadRequestException("El usuario con id " + request.idUsuarioAdmin() + " no tiene rol de administrador");
-        }
-
-        // 2. Validar coherencia de horarios
         if (!request.horaCierre().isAfter(request.horaApertura())) {
             throw new BadRequestException("La hora de cierre debe ser posterior a la hora de apertura");
         }
@@ -140,4 +124,3 @@ public class CanchaService {
         );
     }
 }
-

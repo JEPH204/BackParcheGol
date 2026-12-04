@@ -4,11 +4,9 @@ import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-// Datos que llegan desde el cliente para crear una reserva
+// Datos que llegan desde el cliente para crear una reserva.
+// El usuario dueño de la reserva se toma del JWT, no del cuerpo.
 public record ReservaRequest(
-        @NotNull(message = "El idUsuario es obligatorio")
-        Integer idUsuario, // ID del usuario que reserva
-
         @NotNull(message = "El idCancha es obligatorio")
         Long idCancha, // ID de la cancha elegida
 
