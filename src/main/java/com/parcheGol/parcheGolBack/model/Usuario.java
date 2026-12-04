@@ -28,7 +28,12 @@ public class Usuario {
     private String contrasena;
 
     @Enumerated(EnumType.STRING)
+<<<<<<< Updated upstream
     @Column(name = "rol", length = 20)
+=======
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "rol", columnDefinition = "rolusuario")
+>>>>>>> Stashed changes
     private RolUsuario rol = RolUsuario.usuario;
 
     @CreationTimestamp
