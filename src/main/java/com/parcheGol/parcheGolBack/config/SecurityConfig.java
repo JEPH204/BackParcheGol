@@ -87,7 +87,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource(@Value("${cors.origenes}") List<String> origenes) {
         CorsConfiguration permisos = new CorsConfiguration();
         permisos.setAllowedOrigins(origenes);
-        permisos.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        permisos.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         permisos.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         UrlBasedCorsConfigurationSource fuente = new UrlBasedCorsConfigurationSource();
         fuente.registerCorsConfiguration("/api/**", permisos);
