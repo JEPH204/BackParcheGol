@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 // Lógica de negocio para crear, consultar y actualizar reservas.
@@ -42,19 +43,26 @@ public class ReservaService {
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Cancha no encontrada con ID: " + request.idCancha()));
 
-        if (request.horaInicio().isBefore(cancha.getHoraApertura())
-                || !request.horaInicio().isBefore(cancha.getHoraCierre())) {
-            throw new BadRequestException("La hora de inicio está fuera del horario de la cancha");
+        // Se trabaja en minutos para que sumar horas no "dé la vuelta" a medianoche
+        int inicio = aMinutos(request.horaInicio());
+        int fin = inicio + request.duracion() * 60;
+
+        if (inicio < aMinutos(cancha.getHoraApertura()) || fin > aMinutos(cancha.getHoraCierre())) {
+            throw new BadRequestException("La reserva está fuera del horario de la cancha");
         }
 
-        boolean ocupada = reservaRepository.existsByCanchaIdCanchaAndFechaReservaAndHoraInicioAndEstadoReservaNot(
-                request.idCancha(),
-                request.fechaReserva(),
-                request.horaInicio(),
-                EstadoReserva.CANCELADA
-        );
+        // Hay cruce si la nueva empieza antes de que termine otra y termina después de que esa empiece
+        boolean ocupada = reservaRepository
+                .findByCanchaIdCanchaAndFechaReserva(request.idCancha(), request.fechaReserva())
+                .stream()
+                .filter(r -> r.getEstadoReserva() != EstadoReserva.CANCELADA)
+                .anyMatch(r -> {
+                    int otroInicio = aMinutos(r.getHoraInicio());
+                    int otroFin = otroInicio + r.getDuracion() * 60;
+                    return inicio < otroFin && fin > otroInicio;
+                });
         if (ocupada) {
-            throw new BadRequestException("La cancha ya está reservada en esa fecha y hora");
+            throw new BadRequestException("La cancha ya está reservada en ese horario");
         }
 
         BigDecimal costoTotal = cancha.getPrecio().multiply(BigDecimal.valueOf(request.duracion()));
@@ -147,6 +155,10 @@ public class ReservaService {
         }
 
         reservaRepository.delete(reserva);
+    }
+
+    private int aMinutos(LocalTime hora) {
+        return hora.getHour() * 60 + hora.getMinute();
     }
 
     private Reserva buscarReserva(Integer codigoReserva) {

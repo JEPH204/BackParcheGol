@@ -40,6 +40,11 @@ public record CanchaRequest(
         @Size(max = 200, message = "La ubicación no puede superar los 200 caracteres")
         String ubicacion,
 
-        String enlaceUbicacion
+        String enlaceUbicacion,
+
+        Boolean incluyeHidratacion,
+        Boolean incluyePetos,
+        Boolean incluyeBalones
 ) {
 }
+
