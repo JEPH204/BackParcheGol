@@ -47,6 +47,15 @@ public class Cancha {
     @Column(name = "id_usuario_admin")
     private Long idUsuarioAdmin;
 
+    @Column(name = "incluye_hidratacion")
+    private Boolean incluyeHidratacion;
+
+    @Column(name = "incluye_petos")
+    private Boolean incluyePetos;
+
+    @Column(name = "incluye_balones")
+    private Boolean incluyeBalones;
+
     public Cancha() {
     }
 
@@ -145,5 +154,28 @@ public class Cancha {
     public void setIdUsuarioAdmin(Long idUsuarioAdmin) {
         this.idUsuarioAdmin = idUsuarioAdmin;
     }
-}
 
+    public boolean isIncluyeHidratacion() {
+        return Boolean.TRUE.equals(incluyeHidratacion);
+    }
+
+    public void setIncluyeHidratacion(Boolean incluyeHidratacion) {
+        this.incluyeHidratacion = incluyeHidratacion;
+    }
+
+    public boolean isIncluyePetos() {
+        return Boolean.TRUE.equals(incluyePetos);
+    }
+
+    public void setIncluyePetos(Boolean incluyePetos) {
+        this.incluyePetos = incluyePetos;
+    }
+
+    public boolean isIncluyeBalones() {
+        return Boolean.TRUE.equals(incluyeBalones);
+    }
+
+    public void setIncluyeBalones(Boolean incluyeBalones) {
+        this.incluyeBalones = incluyeBalones;
+    }
+}

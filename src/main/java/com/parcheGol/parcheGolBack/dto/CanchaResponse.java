@@ -15,6 +15,9 @@ public record CanchaResponse(
         Integer cantidadJugadores,
         String ubicacion,
         String enlaceUbicacion,
-        Long idUsuarioAdmin
+        Long idUsuarioAdmin,
+        Boolean incluyeHidratacion,
+        Boolean incluyePetos,
+        Boolean incluyeBalones
 ) {
 }

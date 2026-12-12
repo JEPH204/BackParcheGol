@@ -64,6 +64,9 @@ public class CanchaService {
         cancha.setUbicacion(request.ubicacion().trim());
         cancha.setEnlaceUbicacion(request.enlaceUbicacion());
         cancha.setIdUsuarioAdmin(idUsuarioAdmin);
+        cancha.setIncluyeHidratacion(request.incluyeHidratacion());
+        cancha.setIncluyePetos(request.incluyePetos());
+        cancha.setIncluyeBalones(request.incluyeBalones());
 
         Cancha canchaGuardada = canchaRepository.save(cancha);
         return convertirAResponse(canchaGuardada);
@@ -87,6 +90,9 @@ public class CanchaService {
         canchaExistente.setCantidadJugadores(request.cantidadJugadores());
         canchaExistente.setUbicacion(request.ubicacion().trim());
         canchaExistente.setEnlaceUbicacion(request.enlaceUbicacion());
+        canchaExistente.setIncluyeHidratacion(request.incluyeHidratacion());
+        canchaExistente.setIncluyePetos(request.incluyePetos());
+        canchaExistente.setIncluyeBalones(request.incluyeBalones());
 
         Cancha canchaActualizada = canchaRepository.save(canchaExistente);
         return convertirAResponse(canchaActualizada);
@@ -120,7 +126,10 @@ public class CanchaService {
                 cancha.getCantidadJugadores(),
                 cancha.getUbicacion(),
                 cancha.getEnlaceUbicacion(),
-                cancha.getIdUsuarioAdmin()
+                cancha.getIdUsuarioAdmin(),
+                cancha.isIncluyeHidratacion(),
+                cancha.isIncluyePetos(),
+                cancha.isIncluyeBalones()
         );
     }
 }
